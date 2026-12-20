@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <rect width="512" height="512" rx="112" fill="#f2f0eb"/>
+  <circle cx="256" cy="256" r="150" fill="none" stroke="#dfe8e2" stroke-width="30"/>
+  <path d="M256 106 A150 150 0 0 1 406 256" fill="none" stroke="#6f8f7d" stroke-width="30" stroke-linecap="round"/>
+  <rect x="180" y="170" width="172" height="112" rx="16" fill="#6f8f7d" transform="rotate(-11 266 226)"/>
+  <rect x="164" y="206" width="184" height="120" rx="16" fill="#2f6652"/>
+  <g fill="#f2f0eb">
+    <rect x="190" y="246" width="7" height="56" rx="1"/>
+    <rect x="203" y="246" width="3" height="56" rx="1"/>
+    <rect x="212" y="246" width="10" height="56" rx="1"/>
+    <rect x="228" y="246" width="3" height="56" rx="1"/>
+    <rect x="237" y="246" width="6" height="56" rx="1"/>
+    <rect x="249" y="246" width="3" height="56" rx="1"/>
+    <rect x="258" y="246" width="10" height="56" rx="1"/>
+    <rect x="274" y="246" width="3" height="56" rx="1"/>
+    <rect x="283" y="246" width="6" height="56" rx="1"/>
+    <rect x="295" y="246" width="3" height="56" rx="1"/>
+    <rect x="304" y="246" width="9" height="56" rx="1"/>
+    <rect x="319" y="246" width="3" height="56" rx="1"/>
+  </g>
+  <line x1="186" y1="440" x2="326" y2="440" stroke="#6f8f7d" stroke-width="14" stroke-linecap="round"/>
+</svg>

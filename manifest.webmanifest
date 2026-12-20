@@ -1,0 +1,16 @@
+{
+  "name": "Carte",
+  "short_name": "Carte",
+  "description": "Le carte fedeltà in un posto solo, con la carta giusta aperta in negozio",
+  "lang": "it",
+  "theme_color": "#f2f0eb",
+  "background_color": "#f2f0eb",
+  "display": "standalone",
+  "start_url": "./",
+  "scope": "./",
+  "icons": [
+    { "src": "pwa-192x192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "pwa-512x512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "pwa-512x512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
