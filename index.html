@@ -186,6 +186,7 @@ const CATS=[
  ['cura','Cura della persona','#a08084'],
  ['sport','Sport','#5f817c'],
  ['moda','Abbigliamento','#857b6d'],
+ ['animali','Animali','#8a8a5e'],
  ['auto','Carburante e auto','#9a8a63'],
  ['altro','Altro','#7a7771']
 ];
@@ -196,7 +197,7 @@ const CHAINS=[
  ['MediaWorld','tech'],['Unieuro','tech'],['Euronics','tech'],
  ['Feltrinelli','libri'],['Mondadori','libri'],['Giunti','libri'],
  ['Tigotà','cura'],['Acqua & Sapone','cura'],['Sephora','cura'],['Douglas','cura'],
- ['Decathlon','sport'],['OVS','moda'],['Zara','moda'],['Mister Wizard','altro'],['Q8','auto'],['Eni','auto']
+ ['Decathlon','sport'],['OVS','moda'],['Zara','moda'],['Mister Wizard','altro'],['L\'isola dei tesori','animali'],['Arcaplanet','animali'],['Q8','auto'],['Eni','auto']
 ];
 const catOfName=n=>(CHAINS.find(c=>norm(c[0])===norm(n))||[])[1];
 const colorOf=c=>CAT[c.cat]?.c||CAT.altro.c;
@@ -205,10 +206,11 @@ const DEFAULT={cards:[{id:'esselunga',name:'Esselunga',number:'0400173960093',fo
   {id:'conad',name:'Conad',number:'0224024415293',format:'EAN13',cat:'spesa',notes:'',stores:[],uses:0,last:0,created:Date.now()},
   {id:'giunti',name:'Giunti',number:'5013983788747',format:'EAN13',cat:'libri',notes:'',stores:[],uses:0,last:0,created:Date.now()},
   {id:'misterwizard',name:'Mister Wizard',number:'EG0003656',format:'CODE128',cat:'altro',notes:'',stores:[],uses:0,last:0,created:Date.now()},
+  {id:'isoladeitesori',name:"L'isola dei tesori",number:'2357288254389',format:'EAN13',cat:'animali',notes:'',stores:[],uses:0,last:0,created:Date.now()},
   {id:'bricoio',name:'Bricoio',number:'2500019547315',format:'EAN13',cat:'casa',notes:'',stores:[],uses:0,last:0,created:Date.now()}],
   settings:{autoOpen:true,radius:100,osm:true,learn:true,demo:false}};
 let S=load();
-function load(){try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.cards){s.cards.forEach(c=>{if(!c.cat)c.cat=catOfName(c.name)||'altro';delete c.color});const st={...DEFAULT.settings,...s.settings};if(!s.v2){st.radius=100;s.v2=1}if(!s.v4){DEFAULT.cards.forEach(d=>{if(!s.cards.some(c=>c.id===d.id||c.number===d.number))s.cards.push(JSON.parse(JSON.stringify(d)))});s.v4=1}return {...s,settings:st}}}catch(e){}return {...JSON.parse(JSON.stringify(DEFAULT)),v2:1,v4:1}}
+function load(){try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.cards){s.cards.forEach(c=>{if(!c.cat)c.cat=catOfName(c.name)||'altro';delete c.color});const st={...DEFAULT.settings,...s.settings};if(!s.v2){st.radius=100;s.v2=1}if(!s.v5){DEFAULT.cards.forEach(d=>{if(!s.cards.some(c=>c.id===d.id||c.number===d.number))s.cards.push(JSON.parse(JSON.stringify(d)))});s.v5=1}return {...s,settings:st}}}catch(e){}return {...JSON.parse(JSON.stringify(DEFAULT)),v2:1,v5:1}}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
