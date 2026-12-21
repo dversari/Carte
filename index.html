@@ -384,6 +384,11 @@ const fmtDist=d=>d<1000?Math.round(d)+' m':(d/1000).toFixed(1).replace('.',',')+
 function openFull(c){const f=$('#full');f.innerHTML='<div class="rot"><div id="fCode"></div><div class="num">'+esc(fmtNum(c.number))+'</div></div>';renderCode($('#fCode'),c,{h:160,w:4});if(c.format==='QR')$('.rot').style.transform='none';f.classList.add('open');f.onclick=()=>f.classList.remove('open')}
 
 /* ---------- nuova / modifica ---------- */
+function duotone(src,hex){return new Promise((res,rej)=>{const im=new Image();im.onload=()=>{const S=im.width,c=document.createElement('canvas');c.width=c.height=S;const x=c.getContext('2d');x.drawImage(im,0,0);const d=x.getImageData(0,0,S,S),a=d.data;
+ const h=hex.replace('#',''),base=[0,2,4].map(i=>parseInt(h.substr(i,2),16));const mix=(t,w)=>base.map(v=>Math.round(v+(t-v)*w));const dark=mix(0,.45),light=mix(255,.86);
+ let lo=255,hi=0;const L=new Float32Array(S*S);for(let i=0,j=0;i<a.length;i+=4,j++){const l=.2126*a[i]+.7152*a[i+1]+.0722*a[i+2];L[j]=l;if(l<lo)lo=l;if(l>hi)hi=l}const r=Math.max(1,hi-lo);
+ for(let i=0,j=0;i<a.length;i+=4,j++){const t=(L[j]-lo)/r;a[i]=dark[0]+(light[0]-dark[0])*t;a[i+1]=dark[1]+(light[1]-dark[1])*t;a[i+2]=dark[2]+(light[2]-dark[2])*t}
+ x.putImageData(d,0,0);res(c.toDataURL('image/jpeg',.88))};im.onerror=rej;im.src=src})}
 function toThumb(file){return new Promise((res,rej)=>{const u=URL.createObjectURL(file),im=new Image();im.onload=()=>{const S=160,c=document.createElement('canvas');c.width=c.height=S;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,S,S);const k=Math.min(im.width,im.height),sx=(im.width-k)/2,sy=(im.height-k)/2;x.drawImage(im,sx,sy,k,k,0,0,S,S);URL.revokeObjectURL(u);res(c.toDataURL('image/jpeg',.85))};im.onerror=()=>{URL.revokeObjectURL(u);rej()};im.src=u})}
 let DRAFT=null;
 function openEdit(card){
@@ -412,12 +417,12 @@ function openEdit(card){
   $('#fName').oninput=upd;$('#fNotes').oninput=upd;$('#fFmt').onchange=upd;
   $('#fNum').oninput=()=>{const v=$('#fNum').value.replace(/\s/g,'');if(v.length>=8&&$('#fFmt').value!=='QR')$('#fFmt').value=guessFormat(v);upd()};
   document.querySelectorAll('#chips .chip').forEach(ch=>ch.onclick=()=>{$('#fName').value=ch.dataset.n;setCat(CHAINS.find(c=>c[0]===ch.dataset.n)[1]);upd()});
-  function setCat(k){DRAFT.cat=k;document.querySelectorAll('#cats .chip').forEach(b=>{b.classList.toggle('on',b.dataset.k===k);b.onclick=()=>setCat(b.dataset.k)})}
+  function setCat(k){DRAFT.cat=k;if(DRAFT.imgSrc&&$('#imgPrev'))showImg();document.querySelectorAll('#cats .chip').forEach(b=>{b.classList.toggle('on',b.dataset.k===k);b.onclick=()=>setCat(b.dataset.k)})}
   setCat(DRAFT.cat||'altro');
-  const showImg=()=>{$('#imgPrev').innerHTML=DRAFT.img?`<img src="${DRAFT.img}" alt="">`:'<small>—</small>';$('#bImgDel').style.display=DRAFT.img?'':'none'};
+  async function showImg(){if(DRAFT.img&&!DRAFT.imgSrc)DRAFT.imgSrc=DRAFT.img;if(DRAFT.imgSrc){try{DRAFT.img=await duotone(DRAFT.imgSrc,colorOf(DRAFT))}catch(e){}}$('#imgPrev').innerHTML=DRAFT.img?`<img src="${DRAFT.img}" alt="">`:'<small>—</small>';$('#bImgDel').style.display=DRAFT.img?'':'none'};
   $('#bImgSet').onclick=()=>$('#fileLogo').click();
-  $('#bImgDel').onclick=()=>{delete DRAFT.img;showImg()};
-  $('#fileLogo').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{DRAFT.img=await toThumb(f);showImg()}catch(err){toast('Immagine non leggibile')}};
+  $('#bImgDel').onclick=()=>{delete DRAFT.img;delete DRAFT.imgSrc;showImg()};
+  $('#fileLogo').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{DRAFT.imgSrc=await toThumb(f);showImg()}catch(err){toast('Immagine non leggibile')}};
   showImg();
   if(!card){$('#bScan').onclick=startScan;$('#bImg').onclick=()=>$('#fileImg').click()}
   if(card)$('#bDel').onclick=e=>{const b=e.currentTarget;if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Tocca di nuovo per eliminare '+card.name;setTimeout(()=>{delete b.dataset.sure;b.textContent='Elimina carta'},4000);return}{S.cards=S.cards.filter(x=>x.id!==card.id);save();closeSheet('#shEdit');closeSheet('#shDetail');renderList();toast('Carta eliminata')}};
