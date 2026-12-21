@@ -197,7 +197,7 @@ const CHAINS=[
  ['MediaWorld','tech'],['Unieuro','tech'],['Euronics','tech'],
  ['Feltrinelli','libri'],['Mondadori','libri'],['Giunti','libri'],
  ['Tigotà','cura'],['Acqua & Sapone','cura'],['Sephora','cura'],['Douglas','cura'],
- ['Decathlon','sport'],['OVS','moda'],['Calzedonia','moda'],['Motivi','moda'],['Promod','moda'],['Scarpe & Scarpe','moda'],['Xetra','moda'],['Prink','altro'],['Telepass','auto'],['Kiabi','moda'],['IperSoap','cura'],['Zara','moda'],['Mister Wizard','altro'],['L\'isola dei tesori','animali'],['Arcaplanet','animali'],['Q8','auto'],['Autogrill','auto'],['Eni','auto']
+ ['Decathlon','sport'],['OVS','moda'],['Calzedonia','moda'],['Motivi','moda'],['Promod','moda'],['Scarpe & Scarpe','moda'],['Xetra','moda'],['Z-Generation','moda'],['Prink','altro'],['Telepass','auto'],['Kiabi','moda'],['IperSoap','cura'],['Zara','moda'],['Mister Wizard','altro'],['L\'isola dei tesori','animali'],['Arcaplanet','animali'],['Q8','auto'],['Autogrill','auto'],['Eni','auto']
 ];
 const catOfName=n=>(CHAINS.find(c=>norm(c[0])===norm(n))||[])[1];
 const colorOf=c=>CAT[c.cat]?.c||CAT.altro.c;
@@ -221,14 +221,14 @@ const DEFAULT={cards:[{id:'esselunga',name:'Esselunga',number:'0400173960093',fo
   {id:'penny',name:'Penny',number:'2095040475770',format:'EAN13',cat:'spesa',notes:'',stores:[],uses:0,last:0,created:Date.now()},
   {id:'prink',name:'Prink',number:'$000004988812',format:'CODE39',cat:'altro',notes:'',stores:[],uses:0,last:0,created:Date.now()},
   {id:'promod',name:'Promod',number:'30010027209091',format:'ITF',cat:'moda',notes:'',stores:[],uses:0,last:0,created:Date.now()},
-  {id:'cartaz',name:'Carta Z (da rinominare)',number:'10642238',format:'CODE128',cat:'altro',notes:'',stores:[],uses:0,last:0,created:Date.now()},
+  {id:'cartaz',name:'Z-Generation',number:'10642238',format:'CODE128',cat:'moda',notes:'',stores:[],uses:0,last:0,created:Date.now()},
   {id:'telepass',name:'Telepass',number:'9150000035174340',format:'CODE128',cat:'auto',notes:'',stores:[],uses:0,last:0,created:Date.now()},
   {id:'scarpe',name:'Scarpe & Scarpe',number:'9700054696228',format:'EAN13',cat:'moda',notes:'',stores:[],uses:0,last:0,created:Date.now()},
   {id:'xetra',name:'Xetra',number:'$FC$00082344',format:'CODE128',cat:'moda',notes:'',stores:[],uses:0,last:0,created:Date.now()},
   {id:'bricoio',name:'Bricoio',number:'2500019547315',format:'EAN13',cat:'casa',notes:'',stores:[],uses:0,last:0,created:Date.now()}],
   settings:{autoOpen:true,radius:100,osm:true,learn:true,demo:false}};
 let S=load();
-function load(){try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.cards){s.cards.forEach(c=>{if(!c.cat)c.cat=catOfName(c.name)||'altro';delete c.color});const st={...DEFAULT.settings,...s.settings};if(!s.v2){st.radius=100;s.v2=1}if(!s.v8){DEFAULT.cards.forEach(d=>{if(!s.cards.some(c=>c.id===d.id||c.number===d.number))s.cards.push(JSON.parse(JSON.stringify(d)))});s.v8=1}return {...s,settings:st}}}catch(e){}return {...JSON.parse(JSON.stringify(DEFAULT)),v2:1,v8:1}}
+function load(){try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.cards){s.cards.forEach(c=>{if(!c.cat)c.cat=catOfName(c.name)||'altro';delete c.color});const st={...DEFAULT.settings,...s.settings};if(!s.v2){st.radius=100;s.v2=1}if(!s.v9){const z=s.cards.find(c=>c.id==='cartaz');if(z&&/da rinominare/.test(z.name)){z.name='Z-Generation';z.cat='moda'}s.v9=1}if(!s.v8){DEFAULT.cards.forEach(d=>{if(!s.cards.some(c=>c.id===d.id||c.number===d.number))s.cards.push(JSON.parse(JSON.stringify(d)))});s.v8=1}return {...s,settings:st}}}catch(e){}return {...JSON.parse(JSON.stringify(DEFAULT)),v2:1,v8:1,v9:1}}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
