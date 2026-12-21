@@ -197,7 +197,7 @@ const CHAINS=[
  ['MediaWorld','tech'],['Unieuro','tech'],['Euronics','tech'],
  ['Feltrinelli','libri'],['Mondadori','libri'],['Giunti','libri'],
  ['Tigotà','cura'],['Acqua & Sapone','cura'],['Sephora','cura'],['Douglas','cura'],
- ['Decathlon','sport'],['OVS','moda'],['Zara','moda'],['Mister Wizard','altro'],['L\'isola dei tesori','animali'],['Arcaplanet','animali'],['Q8','auto'],['Autogrill','auto'],['Eni','auto']
+ ['Decathlon','sport'],['OVS','moda'],['Calzedonia','moda'],['Kiabi','moda'],['IperSoap','cura'],['Zara','moda'],['Mister Wizard','altro'],['L\'isola dei tesori','animali'],['Arcaplanet','animali'],['Q8','auto'],['Autogrill','auto'],['Eni','auto']
 ];
 const catOfName=n=>(CHAINS.find(c=>norm(c[0])===norm(n))||[])[1];
 const colorOf=c=>CAT[c.cat]?.c||CAT.altro.c;
@@ -209,10 +209,17 @@ const DEFAULT={cards:[{id:'esselunga',name:'Esselunga',number:'0400173960093',fo
   {id:'isoladeitesori',name:"L'isola dei tesori",number:'2357288254389',format:'EAN13',cat:'animali',notes:'',stores:[],uses:0,last:0,created:Date.now()},
   {id:'arcaplanet',name:'Arcaplanet',number:'0253010395684',format:'EAN13',cat:'animali',notes:'',stores:[],uses:0,last:0,created:Date.now()},
   {id:'autogrill',name:'Autogrill',number:'6101100018574361',format:'CODE128',cat:'auto',notes:'',stores:[],uses:0,last:0,created:Date.now()},
+  {id:'coop',name:'Coop',number:'0234234134006',format:'EAN13',cat:'spesa',notes:'',stores:[],uses:0,last:0,created:Date.now()},
+  {id:'calzedonia',name:'Calzedonia',number:'000300004895854',format:'CODE39',cat:'moda',notes:'',stores:[],uses:0,last:0,created:Date.now()},
+  {id:'kiabi',name:'Kiabi',number:'5000081775526',format:'EAN13',cat:'moda',notes:'',stores:[],uses:0,last:0,created:Date.now()},
+  {id:'euronics',name:'Euronics',number:'2989002181352',format:'EAN13',cat:'tech',notes:'',stores:[],uses:0,last:0,created:Date.now()},
+  {id:'ikea',name:'IKEA Family',number:'6275980410304209114',format:'QR',cat:'casa',brand:'IKEA',notes:'',stores:[],uses:0,last:0,created:Date.now()},
+  {id:'ipersoap',name:'IperSoap',number:'2550009710250',format:'EAN13',cat:'cura',notes:'',stores:[],uses:0,last:0,created:Date.now()},
+  {id:'feltrinelli',name:'La Feltrinelli',number:'2500035259131',format:'EAN13',cat:'libri',brand:'Feltrinelli',notes:'',stores:[],uses:0,last:0,created:Date.now()},
   {id:'bricoio',name:'Bricoio',number:'2500019547315',format:'EAN13',cat:'casa',notes:'',stores:[],uses:0,last:0,created:Date.now()}],
   settings:{autoOpen:true,radius:100,osm:true,learn:true,demo:false}};
 let S=load();
-function load(){try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.cards){s.cards.forEach(c=>{if(!c.cat)c.cat=catOfName(c.name)||'altro';delete c.color});const st={...DEFAULT.settings,...s.settings};if(!s.v2){st.radius=100;s.v2=1}if(!s.v6){DEFAULT.cards.forEach(d=>{if(!s.cards.some(c=>c.id===d.id||c.number===d.number))s.cards.push(JSON.parse(JSON.stringify(d)))});s.v6=1}return {...s,settings:st}}}catch(e){}return {...JSON.parse(JSON.stringify(DEFAULT)),v2:1,v6:1}}
+function load(){try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.cards){s.cards.forEach(c=>{if(!c.cat)c.cat=catOfName(c.name)||'altro';delete c.color});const st={...DEFAULT.settings,...s.settings};if(!s.v2){st.radius=100;s.v2=1}if(!s.v7){DEFAULT.cards.forEach(d=>{if(!s.cards.some(c=>c.id===d.id||c.number===d.number))s.cards.push(JSON.parse(JSON.stringify(d)))});s.v7=1}return {...s,settings:st}}}catch(e){}return {...JSON.parse(JSON.stringify(DEFAULT)),v2:1,v7:1}}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -239,7 +246,7 @@ function dist(a,b){const R=6371e3,t=x=>x*Math.PI/180;const dLa=t(b.lat-a.lat),dL
 function getPos(){return new Promise((res,rej)=>{if(!navigator.geolocation)return rej(new Error('no geo'));navigator.geolocation.getCurrentPosition(p=>res({lat:p.coords.latitude,lon:p.coords.longitude,acc:p.coords.accuracy,t:Date.now()}),rej,{enableHighAccuracy:true,timeout:12000,maximumAge:20000})})}
 async function osmStores(p){
   if(!S.settings.osm||!S.cards.length)return[];
-  const names=[...new Set(S.cards.map(c=>c.name.trim()).filter(Boolean))];
+  const names=[...new Set(S.cards.map(c=>(c.brand||c.name).trim()).filter(Boolean))];
   const cell=p.lat.toFixed(2)+','+p.lon.toFixed(2), ck='carte.osm:'+cell+':'+names.map(norm).sort().join('|');
   try{const c=JSON.parse(localStorage.getItem(ck));if(c&&Date.now()-c.t<7*864e5)return c.list}catch(e){}
   const rx=names.map(n=>n.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('|');
@@ -254,7 +261,7 @@ function matchNearest(p){
   let best=null;const R=S.settings.radius;
   for(const c of S.cards){
     for(const s of c.stores){const d=dist(p,s);if(d<=R&&(!best||d<best.d))best={card:c,d,label:s.label||'Negozio salvato',src:'salvato'}}
-    const nc=norm(c.name);
+    const nc=norm(c.brand||c.name);
     for(const o of OSM){if(!(norm(o.name).includes(nc)||norm(o.brand).includes(nc)))continue;const d=dist(p,o);if(d<=R&&(!best||d<best.d))best={card:c,d,label:[o.name||c.name,o.street].filter(Boolean).join(' · '),src:'mappa'}}
   }
   return best;
@@ -275,7 +282,7 @@ function learnStore(card){
   if(!S.settings.learn||!POS||Date.now()-POS.t>180000||POS.acc>100||S.settings.demo)return;
   const ex=card.stores.find(s=>dist(POS,s)<150);
   if(ex){ex.hits=(ex.hits||1)+1;ex.lat=(ex.lat*.8+POS.lat*.2);ex.lon=(ex.lon*.8+POS.lon*.2)}
-  else{const o=OSM.filter(o=>norm(o.name+o.brand).includes(norm(card.name))).map(o=>({o,d:dist(POS,o)})).sort((a,b)=>a.d-b.d)[0];
+  else{const o=OSM.filter(o=>norm(o.name+o.brand).includes(norm(card.brand||card.name))).map(o=>({o,d:dist(POS,o)})).sort((a,b)=>a.d-b.d)[0];
     card.stores.push({id:uid(),lat:POS.lat,lon:POS.lon,label:o&&o.d<250?[o.o.name,o.o.street].filter(Boolean).join(' · '):'Imparato automaticamente',hits:1,auto:true})}
 }
 
