@@ -62,10 +62,10 @@ header h1{font-size:28px;margin:0;letter-spacing:-.02em;flex:1}
 .tile .tic{position:absolute;top:11px;right:11px;width:20px;height:20px;opacity:.85}
 .tile .mg{position:absolute;right:10px;bottom:-6px;font:700 46px/1 Georgia,"Iowan Old Style","Palatino",serif;letter-spacing:-.03em;opacity:.18;pointer-events:none}
 .tile .n{padding-right:26px}
-.tile .timg{position:absolute;top:8px;right:8px;width:34px;height:34px;object-fit:contain}
-.dcard .mono.img{object-fit:contain;border:0;border-radius:0;padding:0}
+.tile .timg{height:34px;width:auto;max-width:calc(100% - 30px);object-fit:contain;object-position:left center;align-self:flex-start}
+.dcard .himg{height:44px;width:auto;max-width:156px;object-fit:contain;object-position:left center}
 .imgrow{display:flex;align-items:center;gap:10px}
-.imgprev{width:52px;height:52px;border-radius:50%;background:var(--card);border:1px solid var(--line);display:grid;place-items:center;overflow:hidden;color:var(--muted)}
+.imgprev{width:156px;height:52px;border-radius:12px;background:var(--card);border:1px solid var(--line);display:grid;place-items:center;overflow:hidden;color:var(--muted)}
 .imgprev img{width:84%;height:84%;object-fit:contain}
 .dcard .hic{width:24px;height:24px;opacity:.8;flex:none}
 .dcard .mono{font-family:Georgia,"Iowan Old Style","Palatino",serif;font-size:17px;font-weight:700;letter-spacing:-.02em}
@@ -338,7 +338,7 @@ function renderList(){
   cards.sort((a,b)=>(NEAR&&b.id===NEAR.card.id)-(NEAR&&a.id===NEAR.card.id)||(b.uses-a.uses)||a.name.localeCompare(b.name));
   if(!S.cards.length){$('#list').innerHTML='<div class="empty">Nessuna carta.<br>Tocca + per aggiungere la prima.</div>';return}
   if(!cards.length){$('#list').innerHTML='<div class="empty">Nessun risultato</div>';return}
-  const tile=c=>{const tail=c.number.replace(/\s/g,'').slice(-4);return `<button class="tile" data-id="${c.id}" style="background:${colorOf(c)}">${NEAR&&NEAR.card.id===c.id?'<span class="badge">Qui</span>':''}${c.img?`<img class="timg" src="${c.img}" alt="">`:icon(c.cat||'altro','tic')}<span class="mg">${esc(mono(c))}</span><span class="n">${esc(c.name)}</span><span class="d">•••• ${esc(tail)}${c.stores.length?' · '+c.stores.length+' '+(c.stores.length===1?'negozio':'negozi'):''}</span></button>`};
+  const tile=c=>{const tail=c.number.replace(/\s/g,'').slice(-4);return `<button class="tile" data-id="${c.id}" style="background:${colorOf(c)}">${NEAR&&NEAR.card.id===c.id?'<span class="badge">Qui</span>':''}${icon(c.cat||'altro','tic')}${c.img?'':`<span class="mg">${esc(mono(c))}</span>`}${c.img?`<img class="timg" src="${c.img}" alt="${esc(c.name)}">`:`<span class="n">${esc(c.name)}</span>`}<span class="d">${c.img?esc(c.name)+' · ':''}•••• ${esc(tail)}${c.stores.length?' · '+c.stores.length+' '+(c.stores.length===1?'negozio':'negozi'):''}</span></button>`};
   const here=NEAR&&cards.find(c=>c.id===NEAR.card.id);
   let html=here?`<div class="section">Qui</div><div class="grid">${tile(here)}</div>`:'';
   for(const [k,l,col] of CATS){const g=cards.filter(c=>(c.cat||'altro')===k&&c!==here);if(!g.length)continue;html+=`<div class="section"><span class="sic" style="color:${col}">${icon(k)}</span>${l}</div><div class="grid">${g.map(tile).join('')}</div>`}
@@ -363,7 +363,7 @@ function openDetail(id){
   const fg='#fff';
   const stores=c.stores.map(s=>`<div class="row"><div class="grow">${esc(s.label)}<small>${s.auto?'imparato':'salvato'}${s.hits>1?' · '+s.hits+' visite':''}${POS?' · '+fmtDist(dist(POS,s)):''}</small></div><button class="del" data-s="${s.id}">Rimuovi</button></div>`).join('');
   $('#detailBody').innerHTML=`
-   <div class="dcard"><div class="top" style="background:${colorOf(c)};color:#fff">${c.img?`<img class="mono img" src="${c.img}" alt="">`:`<div class="mono">${esc(mono(c))}</div>`}<b>${esc(c.name)}</b>${icon(c.cat||'altro','hic')}</div>
+   <div class="dcard"><div class="top" style="background:${colorOf(c)};color:#fff">${c.img?`<img class="himg" src="${c.img}" alt="${esc(c.name)}">`:`<div class="mono">${esc(mono(c))}</div><b>${esc(c.name)}</b>`}${c.img?'<b></b>':''}${icon(c.cat||'altro','hic')}</div>
    <div class="code" id="dCode"></div></div>
    <div class="hint">Tocca il codice per lo schermo intero · alza la luminosità alla cassa</div>
    ${c.notes?`<div class="group"><div class="row"><div class="grow notes">${esc(c.notes)}</div></div></div>`:''}
@@ -395,12 +395,12 @@ function duotone(src,hex){return new Promise((res,rej)=>{const im=new Image();im
  let x0=W,y0=H,x1=-1,y1=-1;for(let j=0;j<H;j++)for(let i=0;i<W;i++)if(al[j*W+i]>.1){if(i<x0)x0=i;if(i>x1)x1=i;if(j<y0)y0=j;if(j>y1)y1=j}
  if(x1<0){x0=0;y0=0;x1=W-1;y1=H-1}
  // tinta: scala del colore della carta sul solo soggetto
- const h=hex.replace('#',''),base=[0,2,4].map(i=>parseInt(h.substr(i,2),16)),mix=(t,w)=>base.map(v=>Math.round(v+(t-v)*w)),dk=mix(0,.55),lt=mix(255,.9);
- let lo=255,hi=0;const L=new Float32Array(N);for(let j=0,k=0;j<N;j++,k+=4){const l=.2126*a[k]+.7152*a[k+1]+.0722*a[k+2];L[j]=l;if(al[j]>.5){if(l<lo)lo=l;if(l>hi)hi=l}}const r=Math.max(24,hi-lo);
- for(let j=0,k=0;j<N;j++,k+=4){const t=Math.min(1,Math.max(0,(L[j]-lo)/r));a[k]=dk[0]+(lt[0]-dk[0])*t;a[k+1]=dk[1]+(lt[1]-dk[1])*t;a[k+2]=dk[2]+(lt[2]-dk[2])*t;a[k+3]=Math.round(al[j]*255)}
+ const h=hex.replace('#',''),base=[0,2,4].map(i=>parseInt(h.substr(i,2),16)),mix=(t,w)=>base.map(v=>Math.round(v+(t-v)*w)),dk=mix(0,.5),lt=mix(255,.92);
+ let lo=255,hi=0;const L=new Float32Array(N);for(let j=0,k=0;j<N;j++,k+=4){const l=.2126*a[k]+.7152*a[k+1]+.0722*a[k+2];L[j]=l;if(al[j]>.5){if(l<lo)lo=l;if(l>hi)hi=l}}const r=Math.max(24,hi-lo);let sm=0,sn=0;for(let j=0;j<N;j++)if(al[j]>.5){sm+=L[j];sn++}const inv=sn&&sm/sn<140;
+ for(let j=0,k=0;j<N;j++,k+=4){let t=Math.min(1,Math.max(0,(L[j]-lo)/r));if(inv)t=1-t;a[k]=dk[0]+(lt[0]-dk[0])*t;a[k+1]=dk[1]+(lt[1]-dk[1])*t;a[k+2]=dk[2]+(lt[2]-dk[2])*t;a[k+3]=Math.round(al[j]*255)}
  x.putImageData(d,0,0);
- const S=160,o=document.createElement('canvas');o.width=o.height=S;const ox=o.getContext('2d'),bw=x1-x0+1,bh=y1-y0+1,sc=(S*.9)/Math.max(bw,bh),dw=bw*sc,dh=bh*sc;
- ox.imageSmoothingQuality='high';ox.drawImage(c,x0,y0,bw,bh,(S-dw)/2,(S-dh)/2,dw,dh);res(o.toDataURL('image/png'))};im.onerror=rej;im.src=src})}
+ const bw=x1-x0+1,bh=y1-y0+1,sc=Math.min(480/bw,160/bh),o=document.createElement('canvas');o.width=Math.max(1,Math.round(bw*sc));o.height=Math.max(1,Math.round(bh*sc));const ox=o.getContext('2d');
+ ox.imageSmoothingQuality='high';ox.drawImage(c,x0,y0,bw,bh,0,0,o.width,o.height);res(o.toDataURL('image/png'))};im.onerror=rej;im.src=src})}
 function toThumb(file){return new Promise((res,rej)=>{const u=URL.createObjectURL(file),im=new Image();im.onload=()=>{const M=360,k=Math.min(1,M/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);res(c.toDataURL('image/png'))};im.onerror=()=>{URL.revokeObjectURL(u);rej()};im.src=u})}
 let DRAFT=null;
 function openEdit(card){
